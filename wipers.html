@@ -165,6 +165,22 @@
   .fit.ok{background:var(--green-bg);color:var(--green)}
   .fit.no{background:var(--red-bg);color:var(--red)}
   .fit.unk{background:var(--sunk);color:var(--muted);border:1px dashed var(--line-2)}
+  .arm{display:flex;gap:12px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--sunk);border:1px solid var(--line)}
+  .arm svg{display:block;width:118px;height:60px;flex-shrink:0}
+  .arm .at b{display:block;font-size:14px;font-weight:700;color:var(--ink)}
+  .arm .at span{display:block;font-size:12.5px;line-height:1.5;color:var(--ink-2);margin-top:2px}
+  .armlink{margin-top:10px;width:100%;height:42px;border-radius:10px;background:#fff;color:var(--blue);border:1px solid var(--blue-line);font-weight:700;font-size:14px}
+  .armlink:hover{background:var(--blue-soft)}
+  .sheet.wide{max-width:620px;max-height:88vh;overflow-y:auto}
+  .armgrid{display:grid;gap:10px;margin-top:14px}
+  .armcard{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--sunk)}
+  .armcard svg{display:block;width:132px;height:68px;flex-shrink:0}
+  .armcard h4{font-size:15px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .armcard p{font-size:13px;line-height:1.55;color:var(--ink-2);margin-top:3px}
+  .armcard .pill{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px}
+  .pill.ok{background:var(--green-bg);color:var(--green)}
+  .pill.no{background:var(--red-bg);color:var(--red)}
+  @media (max-width:520px){ .armcard{flex-direction:column} .armcard svg,.arm svg{width:100%;height:72px} .arm{flex-direction:column;align-items:stretch} }
 </style></head><body>
 <header><div class="wrap">
   <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M13.5 2 4.5 13.5h6L9.5 22l10-12.5h-6.2L13.5 2z"/></svg></div>
@@ -184,6 +200,7 @@
     <div class="headpick">
       <span class="headpick-label">ใบ J-hook ของร้าน</span>
       <div class="chips" id="fitChips"></div>
+      <button class="armlink" id="armOpen">🔩 ก้านปัดมีกี่แบบ · ดูรูปเทียบกับรถลูกค้า</button>
     </div>
     <div class="meta"><div id="count"></div>
       <div class="legend">
@@ -207,6 +224,17 @@
       <button class="btn" data-close>ปิด</button></div>
   </div>
 </div>
+
+<div class="modal" id="armModal">
+  <div class="bg" data-close></div>
+  <div class="sheet wide">
+    <button class="x" data-close aria-label="ปิด">✕</button>
+    <h3>ก้านปัดน้ำฝนมีกี่แบบ</h3>
+    <div class="sub">ดูที่โคนใบปัด ตรงจุดที่ใบล็อกกับก้าน แล้วเทียบกับรูป</div>
+    <div class="armgrid" id="armGrid"></div>
+    <div class="row"><button class="btn" data-close style="flex:1">ปิด</button></div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script src="wipers.js"></script>
@@ -217,6 +245,57 @@
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]}) }
   function inch(v){ return v==null ? null : (Math.round(v*10)/10) }
   function fitsOurs(c){ return c.fitting==="J-hook" ? "ok" : c.fitting==null ? "unk" : "no" }
+
+
+  // รูปก้านปัดแต่ละแบบ วาดเป็น SVG ในหน้าเลย ไม่ต้องโหลดรูปจากข้างนอก
+  var ARM = {
+    "J-hook": {
+      label:"J-hook (ตะขอ U)", fit:"ok",
+      short:"ปลายก้านงอกลับเป็นตะขอ คล้องผ่านช่องกลางใบปัด",
+      long:"แบบที่พบมากที่สุดในรถญี่ปุ่น ปลายก้านงอกลับเป็นตะขอคล้ายตัว J คล้องผ่านช่องตรงกลางใบ ถอดโดยพับใบให้ตั้งฉากกับก้าน แล้วดันใบลงให้หลุดจากตะขอ — ใบปัดของร้านเป็นแบบนี้",
+      svg:'<svg viewBox="0 0 140 76" aria-hidden="true"><rect x="36" y="52" width="96" height="13" rx="6.5" fill="#e3e6ee" stroke="#c6c9d3"/><rect x="74" y="49" width="24" height="12" rx="3" fill="#fff" stroke="#c6c9d3"/><path d="M8 20 H76" stroke="#39415a" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M76 20 C94 20 101 31 101 41 C101 52 90 58 82 53" stroke="#39415a" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="90" cy="40" r="22" fill="none" stroke="#4559db" stroke-width="2" stroke-dasharray="5 5"/></svg>'
+    },
+    "push-button": {
+      label:"ปุ่มกด (push-button)", fit:"no",
+      short:"มีปุ่มกลมให้กดอยู่บนตัวล็อก ปลายก้านเป็นแผ่นแบน",
+      long:"ปลายก้านเป็นแผ่นแบนเสียบเข้าไปในตัวล็อกของใบ และมีปุ่มกลมโผล่อยู่ด้านบน กดปุ่มค้างไว้แล้วดึงใบออกมาตรง ๆ เจอใน Ford Ranger และ Everest ทุกไส้รุ่น รวมถึง BYD ทุกรุ่น",
+      svg:'<svg viewBox="0 0 140 76" aria-hidden="true"><rect x="36" y="52" width="96" height="13" rx="6.5" fill="#e3e6ee" stroke="#c6c9d3"/><rect x="62" y="32" width="50" height="20" rx="5" fill="#eef0fc" stroke="#4559db" stroke-width="2"/><path d="M8 42 H68" stroke="#39415a" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="88" cy="29" r="7" fill="#4559db"/><path d="M88 6 V15 M83 11 L88 17 L93 11" stroke="#4559db" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    },
+    "top-lock": {
+      label:"ฝาล็อกด้านบน (top-lock)", fit:"no",
+      short:"มีฝาพลาสติกต้องงัดขึ้นด้านบนก่อนถึงถอดได้",
+      long:"ตัวล็อกมีฝาปิดอยู่ด้านบน ไม่มีปุ่มกด ต้องงัดฝาขึ้นก่อนแล้วค่อยเลื่อนใบออก เจอใน Mazda CX-5 โฉม KF และ Subaru XV ปี 2018 ขึ้นไป",
+      svg:'<svg viewBox="0 0 140 76" aria-hidden="true"><rect x="36" y="52" width="96" height="13" rx="6.5" fill="#e3e6ee" stroke="#c6c9d3"/><rect x="62" y="34" width="50" height="18" rx="5" fill="#eef0fc" stroke="#4559db" stroke-width="2"/><path d="M8 43 H68" stroke="#39415a" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M66 34 L72 14 L108 8 L104 28 Z" fill="#dce1fa" stroke="#4559db" stroke-width="2" stroke-linejoin="round"/><path d="M48 32 C48 19 54 11 62 8" stroke="#4559db" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M55 4 L64 7 L57 14" stroke="#4559db" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    },
+    "pinch-tab": {
+      label:"บีบสองข้าง (pinch-tab)", fit:"no",
+      short:"มีแถบยื่นออกมาสองข้าง ต้องบีบเข้าหากัน",
+      long:"ตัวล็อกมีแถบเล็ก ๆ ยื่นออกมาทั้งสองข้าง ต้องบีบเข้าหากันพร้อมกันแล้วดึงใบออก ถ้าบีบข้างเดียวจะไม่หลุด",
+      svg:'<svg viewBox="0 0 140 76" aria-hidden="true"><rect x="36" y="52" width="96" height="13" rx="6.5" fill="#e3e6ee" stroke="#c6c9d3"/><path d="M8 40 H46" stroke="#39415a" stroke-width="7" stroke-linecap="round" fill="none"/><rect x="48" y="28" width="44" height="24" rx="5" fill="#eef0fc" stroke="#4559db" stroke-width="2"/><rect x="39" y="33" width="10" height="14" rx="3" fill="#4559db"/><rect x="91" y="33" width="10" height="14" rx="3" fill="#4559db"/><path d="M30 16 L36 27 M24 24 L36 27 L33 15" stroke="#4559db" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 16 L104 27 M116 24 L104 27 L107 15" stroke="#4559db" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    },
+    "other": {
+      label:"แบบอื่น ๆ", fit:"no",
+      short:"ไม่ตรงกับ 4 แบบข้างบน เช่น ล็อกด้านข้าง หรือหัวเฉพาะรุ่น",
+      long:"ก้านบางรุ่นใช้หัวล็อกเฉพาะของตัวเอง เช่นล็อกด้านข้าง หรือหัวที่ติดมากับใบแท้เท่านั้น รุ่นพวกนี้ต้องใช้ใบที่ตรงกับก้านโดยเฉพาะ",
+      svg:'<svg viewBox="0 0 140 76" aria-hidden="true"><rect x="36" y="52" width="96" height="13" rx="6.5" fill="#e3e6ee" stroke="#c6c9d3"/><rect x="62" y="32" width="50" height="20" rx="5" fill="#f1f2f6" stroke="#c6c9d3" stroke-width="2" stroke-dasharray="5 4"/><path d="M8 42 H68" stroke="#39415a" stroke-width="7" stroke-linecap="round" fill="none"/><text x="87" y="25" text-anchor="middle" font-size="28" font-weight="800" fill="#7a7f8e" font-family="system-ui">?</text></svg>'
+    }
+  };
+  var ARM_ORDER = ["J-hook","push-button","top-lock","pinch-tab","other"];
+
+  function armBlock(c){
+    var a = ARM[c.fitting];
+    if(!a) return '<button class="armlink" data-arm="1">🔩 ยังไม่ยืนยันก้านรุ่นนี้ · เปิดรูปให้ลูกค้าเทียบ</button>';
+    return '<div class="arm">'+a.svg+'<div class="at"><b>ก้านแบบ '+esc(a.label)+'</b>'+
+           '<span>'+esc(a.short)+'</span></div></div>';
+  }
+  function armGrid(){
+    return ARM_ORDER.map(function(k){
+      var a = ARM[k];
+      return '<div class="armcard">'+a.svg+'<div><h4>'+esc(a.label)+
+        '<span class="pill '+a.fit+'">'+(a.fit==="ok"?"ใบของร้านใส่ได้":"ใส่ไม่ได้")+'</span></h4>'+
+        '<p>'+esc(a.long)+'</p></div></div>';
+    }).join("");
+  }
 
   function fitBadge(c){
     var k=fitsOurs(c);
@@ -279,6 +358,7 @@
         '</div></div></div>'+
         '<div class="sizes">'+szBox("ฝั่งคนขับ",inch(c.driver),true)+szBox("ฝั่งผู้โดยสาร",inch(c.passenger),true)+szBox("ใบหลัง",inch(c.rear),!!c.rearUnk)+'</div>'+
         fitBadge(c)+
+        armBlock(c)+
         (c.note ? '<div class="note"><b>ต้องบอกลูกค้า:</b> '+esc(c.note)+'</div>' : '')+
         (c.src ? '<a class="src" href="'+esc(c.src)+'" target="_blank" rel="noopener">ที่มาข้อมูล ↗</a>' : '')+
         '<button class="copy" data-i="'+i+'">คัดลอกสคริปต์ ใบปัดน้ำฝน</button>'+
@@ -314,7 +394,13 @@
   $("fitChips").addEventListener("click",function(e){ var c=e.target.closest(".chip"); if(!c) return; state.fit=c.dataset.f; render() });
   $("q").addEventListener("input",function(e){ state.q=e.target.value; render() });
   $("clearQ").addEventListener("click",function(){ state.q=""; $("q").value=""; render() });
+  $("armGrid").innerHTML = armGrid();
+  function openArm(){ $("armModal").classList.add("open") }
+  $("armOpen").addEventListener("click", openArm);
+  $("armModal").addEventListener("click",function(e){ if(e.target.hasAttribute("data-close")) $("armModal").classList.remove("open") });
+
   $("list").addEventListener("click",function(e){
+    if(e.target.closest("[data-arm]")){ openArm(); return }
     var b=e.target.closest(".copy"); if(!b) return;
     var c=shown[+b.dataset.i], text=script(c);
     $("mTitle").textContent = c.brand+" "+c.model; $("mText").value=text;
@@ -322,7 +408,7 @@
   });
   $("mCopy").addEventListener("click",function(){ copyText($("mText").value) });
   $("modal").addEventListener("click",function(e){ if(e.target.hasAttribute("data-close")) $("modal").classList.remove("open") });
-  document.addEventListener("keydown",function(e){ if(e.key==="Escape") $("modal").classList.remove("open") });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ $("modal").classList.remove("open"); $("armModal").classList.remove("open") } });
 
   $("headCount").textContent = cars.length+" รุ่นรถ · ขนาดใบปัดและชนิดก้าน";
   $("foot").textContent = "Blisstech Check charge · ข้อมูลใบปัดน้ำฝน "+cars.length+" รุ่น (กำลังเพิ่มเติม)";
